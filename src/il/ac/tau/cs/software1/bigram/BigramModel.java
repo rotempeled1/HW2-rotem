@@ -104,7 +104,7 @@ public class BigramModel {
             for(String token: tokens){
                 String normalizedWord = normalizeWord(token);
                 if(normalizedWord != null){
-                    int index = findIndexUpTo(normalizedWords, normalizedWordת vocabSize);
+                    int index = findIndexUpTo(normalizedWords, normalizedWord, vocabSize);
                     if(index == ELEMENT_NOT_FOUND && vocabSize < MAX_VOCABULARY_SIZE){
                         normalizedWords[vocabSize] = normalizedWord;
                         vocabSize += 1;
@@ -131,8 +131,23 @@ public class BigramModel {
      * @post: mBigramCounts = prev(mBigramCounts)
      */
     public int[][] buildCountsArray(String fileName, String[] vocabulary) throws IOException { // Question 2
-        // TODO: implement
-        return null;
+        BufferedReader bufferedReader = new BufferedReader(new FileReader(fileName));
+        String line;
+        int[][] counts = new int [vocabulary.length][vocabulary.length];
+        while ((line = bufferedReader.readLine()) != null) {            
+            String[] tokens = line.trim().split("\\s+");
+            for(int i=0;i<tokens.length -1 ;i++){
+                String firstWord = normalizeWord(tokens[i]);
+                String secondWord = normalizeWord(tokens[i+1]);
+                int firstWordIndex = findIndex(vocabulary, firstWord);
+                int secondWordIndex = findIndex(vocabulary, secondWord);
+                if(firstWordIndex != ELEMENT_NOT_FOUND && secondWordIndex != ELEMENT_NOT_FOUND){
+                    counts[firstWordIndex][secondWordIndex] += 1;
+                }
+            }        
+        }    
+        bufferedReader.close();
+        return counts;
     }
 
     /*
