@@ -201,7 +201,7 @@ public class BigramModel {
         BufferedReader bufferedReaderCounts = new BufferedReader(new FileReader(fileName + COUNTS_FILE_SUFFIX));
         int[][] counts = new int [size][size];
         while ((line = bufferedReaderCounts.readLine()) != null) {            
-            tokens = line.trim().split("\\s+");
+            tokens = line.trim().split("[,:]");
             int firstIndex = Integer.parseInt(tokens[0]);
             int secondIndex = Integer.parseInt(tokens[1]);
             int freq = Integer.parseInt(tokens[2]);
@@ -222,8 +222,31 @@ public class BigramModel {
      * $ret = false
      */
     public boolean isLegalSentence(String sentence) { // Question 5
-        // TODO: implement
-        return false;
+        if(sentence.isEmpty()){
+            return true;
+        }
+        String[] tokens = sentence.trim().split("\\s+");
+        if(tokens.length == 1){
+            int index = findIndex(mVocabulary, tokens[0]);
+            if(index == ELEMENT_NOT_FOUND){
+                return false;
+            }
+            return true;
+        }
+        for(int i=0;i<tokens.length-1;i++){
+            String firstWord = tokens[i];
+            String secondWord = tokens[i+1];
+            int firstIndex = findIndex(mVocabulary, firstWord);
+            int secondIndex = findIndex(mVocabulary, secondWord);
+            if(firstIndex == ELEMENT_NOT_FOUND || secondIndex == ELEMENT_NOT_FOUND){
+                return false;
+            }
+            if(mBigramCounts[firstIndex][secondIndex] == 0){
+                return false;
+            }
+
+        }
+        return true;
     }
 
     ////////////////////////////////////////////////////////////////////////
